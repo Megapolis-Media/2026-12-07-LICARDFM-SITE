@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { Readable } from 'node:stream';
@@ -8,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import worker from '../worker/index.js';
+import { createMediaStore } from './media-store.mjs';
 
 const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));
 const types = {
@@ -25,10 +27,34 @@ const types = {
   '.woff2': 'font/woff2',
 };
 
-const sqlite = new DatabaseSync(':memory:');
+const dataDirectory = process.env.LIKARD_DATA_DIR;
+const canonicalOrigin = process.env.LIKARD_ORIGIN ? new URL(process.env.LIKARD_ORIGIN).origin : undefined;
+let adminPassword = process.env.LIKARD_PREVIEW_PASSWORD;
+if (dataDirectory) {
+  if (!canonicalOrigin?.startsWith('https://') || !process.env.LIKARD_ADMIN_PASSWORD_FILE) {
+    throw new Error('Production requires LIKARD_ORIGIN and LIKARD_ADMIN_PASSWORD_FILE');
+  }
+  adminPassword = (await readFile(process.env.LIKARD_ADMIN_PASSWORD_FILE, 'utf8')).trimEnd();
+  if (!adminPassword) throw new Error('Empty editor password file');
+  await mkdir(dataDirectory, { recursive: true });
+}
+const sqlite = new DatabaseSync(dataDirectory ? resolve(dataDirectory, 'likard.sqlite') : ':memory:');
+sqlite.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
+sqlite.exec('CREATE TABLE IF NOT EXISTS applied_migrations (name TEXT PRIMARY KEY)');
 const migrations = new URL('../drizzle/', import.meta.url);
 for (const name of (await readdir(migrations)).filter(file => file.endsWith('.sql')).sort()) {
-  sqlite.exec(await readFile(new URL(name, migrations), 'utf8'));
+  const migration = await readFile(new URL(name, migrations), 'utf8');
+  sqlite.exec('BEGIN IMMEDIATE');
+  try {
+    if (!sqlite.prepare('SELECT 1 FROM applied_migrations WHERE name = ?').get(name)) {
+      sqlite.exec(migration);
+      sqlite.prepare('INSERT INTO applied_migrations (name) VALUES (?)').run(name);
+    }
+    sqlite.exec('COMMIT');
+  } catch (error) {
+    sqlite.exec('ROLLBACK');
+    throw error;
+  }
 }
 const executeStatement = Symbol('executeStatement');
 
@@ -119,7 +145,8 @@ async function fetchAsset(input) {
   return new Response(body, { status: slice ? 206 : 200, headers });
 }
 
-const env = { DB: database, ADMIN_PASSWORD: process.env.LIKARD_PREVIEW_PASSWORD, ASSETS: { fetch: fetchAsset } };
+const env = { DB: database, ADMIN_PASSWORD: adminPassword, ASSETS: { fetch: fetchAsset } };
+if (dataDirectory) env.MEDIA = await createMediaStore(dataDirectory);
 const { values } = parseArgs({
   options: {
     host: { type: 'string', default: '127.0.0.1' },
@@ -137,10 +164,19 @@ const server = createServer(async (incoming, outgoing) => {
     const protocol = firstHeader(incoming.headers['x-forwarded-proto']) === 'https' ? 'https' : 'http';
     const host = firstHeader(incoming.headers['x-forwarded-host']) ?? incoming.headers.host;
     const headers = new Headers(incoming.headers);
-    headers.set('CF-Connecting-IP', incoming.socket.remoteAddress ?? '127.0.0.1');
+    const forwardedIP = firstHeader(incoming.headers['x-real-ip']);
+    const clientIP = dataDirectory && forwardedIP && isIP(forwardedIP)
+      ? forwardedIP : incoming.socket.remoteAddress ?? '127.0.0.1';
+    headers.set('CF-Connecting-IP', clientIP);
     const method = incoming.method ?? 'GET';
+    if (incoming.url === '/healthz' && (method === 'GET' || method === 'HEAD')) {
+      sqlite.prepare('SELECT id FROM settings LIMIT 1').get();
+      outgoing.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      outgoing.end(method === 'HEAD' ? undefined : 'ok\n');
+      return;
+    }
     const expectsBody = method !== 'GET' && method !== 'HEAD';
-    const request = new Request(`${protocol}://${host}${incoming.url}`, {
+    const request = new Request((canonicalOrigin ?? `${protocol}://${host}`) + incoming.url, {
       method,
       headers,
       ...(expectsBody ? { body: Readable.toWeb(incoming), duplex: 'half' } : {}),

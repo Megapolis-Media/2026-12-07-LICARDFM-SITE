@@ -1,0 +1,30 @@
+name: licardfm
+services:
+  web:
+    image: ${LIKARD_IMAGE:?Set LIKARD_IMAGE to the release image}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:18184:8080"
+    environment:
+      LIKARD_DATA_DIR: /data
+      LIKARD_ORIGIN: https://xn--80aikidk0a7a.xn--p1ai
+      LIKARD_ADMIN_PASSWORD_FILE: /run/licardfm-admin-password
+    volumes:
+      - /srv/licardfm/data:/data
+      - /srv/licardfm/secrets/admin-password:/run/licardfm-admin-password:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(response => { if (!response.ok) process.exit(1) }, () => process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 4
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

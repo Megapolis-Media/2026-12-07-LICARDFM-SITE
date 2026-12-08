@@ -1,0 +1,10 @@
+[Unit]
+Description=Check when LICARD FM DNS is ready for HTTPS
+
+[Timer]
+OnActiveSec=15s
+OnUnitInactiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
