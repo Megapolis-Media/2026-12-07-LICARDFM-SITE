@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Кабинет · ЛИКАРД FM</title>
+  <link rel="stylesheet" href="/editor/editor.css">
+<link rel="stylesheet" href="/editor/reports.css"><link rel="stylesheet" href="/editor/catalog.css"></head>
+<body>
+  <main class="wrap">
+    <div class="bar">
+      <h1>ЛИКАРД FM <small>Редакторская</small></h1>
+      <button id="logout" class="ghost" type="button" hidden>Выйти</button>
+    </div>
+
+    <p id="loading" role="status">Загружаем кабинет…</p>
+    <p id="status" class="notice" role="status" hidden></p>
+    <p id="error" class="notice error" role="alert" hidden></p>
+
+    <form id="login" hidden>
+      <p>Вход для редакторов сайта.</p>
+      <label for="login-password">Пароль</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <div class="actions"><button type="submit">Войти</button></div>
+    </form>
+
+    <div id="dashboard" hidden>
+      <nav aria-label="Разделы кабинета">
+        <a href="#reports">Обзор и отчёты</a>
+        <a href="#sections">Сцены сайта</a><a href="#catalog">Пластинка и записи</a><a href="#texts">Тексты и контакты</a><a href="#metrika">Яндекс.Метрика</a>
+        <a href="#chat">Модерация чата</a>
+        <a href="#password">Пароль</a>
+        <a href="/" target="_blank" rel="noopener">Открыть сайт</a>
+      </nav>
+
+      <section data-panel="reports" hidden><div id="reports-root"></div></section>
+      <section data-panel="sections" hidden><h2>Сцены сайта</h2><p>Выберите, куда посетители смогут перейти из меню и при прокрутке театра.</p>
+        <form id="sections-form"><div id="scene-list"></div><div class="actions sticky"><button>Применить на сайте</button></div></form></section>
+      <section data-panel="catalog" hidden><h2>Новогодняя пластинка и записи эфира</h2><div id="catalog-root"></div></section>
+      <section data-panel="metrika" hidden><h2>Яндекс.Метрика</h2>
+        <form id="metrika-form"><label for="counter">Номер счётчика этого сайта</label><input id="counter" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" placeholder="Например, 12345678">
+        <p class="hint">Номер включает сбор статистики на сайте. Пустое поле отключает счётчик.</p>
+        <label for="ym-token">OAuth-токен для отчётов</label><input id="ym-token" type="password" autocomplete="off" placeholder="Введите при подключении или замене">
+        <p class="hint">Нужен токен пользователя с доступом к счётчику и правом metrika:read. Сохранённый токен скрыт. Оставьте поле пустым, чтобы сохранить действующее подключение.</p>
+        <div class="actions"><button>Сохранить подключение</button><button type="button" class="ghost" id="ym-check">Проверить отчёт</button></div><p id="ym-result" role="status"></p></form></section>
+      <section id="texts-panel" data-panel="texts">
+        <form id="settings">
+          <h2>Эфир и афиша</h2>
+          <div class="row" data-fields="broadcast"></div>
+          <div class="row" data-fields="poster-title"></div>
+          <div class="row" data-fields="poster-note"></div>
+          <div data-fields="stream"></div>
+
+          <h2>Контакты и участие</h2>
+          <div class="row" data-fields="contacts"></div>
+          <div data-fields="participation"></div>
+
+          <h2>Предсказания</h2>
+          <div class="row" data-fields="prediction-controls"></div>
+          <div data-fields="predictions"></div>
+
+          <div hidden><h2>Пластинка</h2>
+          <div class="row" data-fields="playlist-controls"></div>
+          <div data-fields="playlist"></div>
+
+          </div><h2>Шкатулка</h2>
+          <label hidden><input name="memoryOn" type="checkbox"> Показывать игру «Шкатулка воспоминаний»</label>
+          <div data-fields="memory"></div>
+
+          <h2>Чат</h2>
+          <div data-fields="mail"></div>
+
+          <div class="actions sticky">
+            <button type="submit">Сохранить</button>
+            <button class="ghost" id="reset-settings" type="button">Вернуть настройки из архива</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="chat-panel" data-panel="chat" hidden>
+        <h2 id="chat-heading">Сообщения чата</h2>
+        <button id="refresh-chat" class="ghost" type="button">Обновить ленту</button>
+        <button type="button" class="ghost" id="chat-updates" hidden>Есть новые сообщения</button><div id="messages"></div><button type="button" class="ghost" id="chat-more" hidden>Показать предыдущие</button>
+      </section>
+
+      <section id="password-panel" data-panel="password" hidden>
+        <h2>Смена пароля</h2>
+        <form id="password">
+          <label for="currentPassword">Текущий пароль</label>
+          <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required maxlength="256">
+          <label for="newPassword">Новый пароль (от 10 символов)</label>
+          <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="256">
+          <label for="confirmPassword">Повторите новый пароль</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="10" maxlength="256">
+          <div class="actions"><button type="submit">Сменить пароль</button></div>
+        </form>
+      </section>
+    </div>
+
+    <template id="chat-card">
+      <article class="card">
+        <p class="meta"></p>
+        <div class="message-body"></div><details><summary>Изменить или удалить</summary><form>
+          <label>Имя <input name="name" type="text" required maxlength="40"></label>
+          <label>Текст <textarea name="text" required maxlength="500"></textarea></label>
+          <div class="actions">
+            <button type="submit">Сохранить правку</button>
+            <button type="button" class="ghost" data-moderate></button>
+          </div>
+        </form></details><details class="reply-box"><summary>Ответить от редакции</summary><form class="editor-reply">
+        <label>Подпись <select name="author"><option>ЛИКАРД FM</option><option>Редакция</option></select></label>
+        <label>Ответ <textarea name="reply" maxlength="500" required></textarea></label><button>Отправить ответ</button></form></details>
+      </article>
+    </template>
+  </main>
+  <script src="/editor/reports.js"></script><script src="/editor/catalog.js"></script><script src="/editor/editor.js"></script>
+</body>
+</html>
