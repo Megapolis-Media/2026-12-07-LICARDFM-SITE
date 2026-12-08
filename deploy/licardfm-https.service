@@ -1,0 +1,9 @@
+[Unit]
+Description=Enable HTTPS for LICARD FM once the domain points to the site server
+After=network-online.target nginx.service
+ConditionPathExists=!/srv/licardfm/.https-ready
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/licardfm-enable-https
+TimeoutStartSec=5min

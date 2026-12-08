@@ -1,0 +1,47 @@
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #201315; color: #fff3db; font: 1rem/1.45 Arial, sans-serif; }
+    a { color: #f3d28b; }
+    .wrap { max-width: 980px; margin: auto; padding: 24px 16px 70px; }
+    h1 { margin: 0; font: 600 1.75rem/1.15 Georgia, serif; color: #f3d28b; }
+    h2 { margin: 28px 0 10px; font: 600 1.25rem/1.25 Georgia, serif; color: #f3d28b; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    nav a { min-height: 44px; padding: 10px 14px; border: 1px solid #8a6a45; border-radius: 999px; text-decoration: none; }
+    nav a[aria-current="page"] { background: #dab77a; color: #24181b; }
+    label { display: block; margin: 12px 0 4px; font-size: .9rem; color: #efdbc3; }
+    input:not([type="checkbox"]), textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #8a6a45; border-radius: 8px;
+      background: #2b1b1f; color: #fff3db; font: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    textarea[name="wish"] { min-height: 160px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 16px; }
+    button {
+      min-height: 44px; padding: 0 16px; border: 1px solid #dab77a; border-radius: 8px;
+      background: #dab77a; color: #24181b; font: 600 .95rem Arial, sans-serif; cursor: pointer;
+    }
+    button.ghost { background: transparent; color: #fff3db; }
+    button:disabled { opacity: .6; cursor: wait; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #f9d189; outline-offset: 2px;
+    }
+    .notice { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: #2f4a2f; }
+    .notice.error { background: #5a2020; }
+    .hint, .meta { font-size: .875rem; color: #dfc8aa; }
+    .hint { margin: 4px 0 0; }
+    .card { margin: 10px 0; padding: 12px 14px; border: 1px solid #76574a; border-radius: 12px; background: #271a1e; }
+    .card[data-hidden="true"] { border-style: dashed; }
+    .bar, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .bar { justify-content: space-between; gap: 12px; }
+    .actions { margin-top: 12px; }
+    .sticky { position: sticky; bottom: 0; margin-top: 20px; padding: 12px 0; border-top: 1px solid #76574a; background: #201315; }
+    #login, #password { max-width: 420px; }
+  @font-face{font-family:Jost;src:url('/assets/fonts/jost-cyrillic.woff2') format('woff2');font-display:swap}
+body{font-family:Jost,system-ui,sans-serif;background:#150f12;color:#f6ede0}.wrap{max-width:1440px;padding:24px clamp(14px,3vw,54px) 64px}h1{font-size:clamp(25px,3vw,42px);letter-spacing:-.035em}h1 small{font:400 .55em Jost,system-ui;color:#ccbba6;letter-spacing:0}.bar{border-bottom:1px solid #5a4137;padding-bottom:18px}
+#dashboard{display:grid;grid-template-columns:minmax(175px,215px) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start}
+#dashboard nav{position:sticky;top:16px;display:grid;gap:3px;padding:8px 0}
+#dashboard nav a{border:none;border-radius:7px;color:#e0ceba;padding:11px 14px}#dashboard nav a[aria-current]{background:#42262b;color:#ffe3a7;box-shadow:inset 3px 0 #d3ac72}#dashboard section{min-width:0}
+#dashboard h2{font-size:clamp(21px,2.3vw,32px)}.scene-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #554037;padding:12px 4px;margin:0;font-size:16px}.scene-toggle input{accent-color:#dcb778;width:22px;height:22px}
+details summary{cursor:pointer;padding:10px 0;color:#e9c58b}.message-body{white-space:pre-wrap;overflow-wrap:anywhere}.message-body img{display:block;max-width:min(100%,340px);max-height:220px;margin-top:8px;border-radius:8px}
+.card select{padding:8px;background:#302124;color:#ffe8cb;border:1px solid #8a6a45;border-radius:6px}#metrika-form,#sections-form{max-width:760px}.sticky{z-index:1}button{font-family:inherit}
+@media(max-width:760px){#dashboard{display:block}#dashboard nav{position:static;display:flex;gap:4px;background:#25181b;border-radius:8px;padding:5px}#dashboard nav a{min-height:40px;padding:9px;font-size:14px}.wrap{padding-top:15px}#dashboard h2{margin-top:18px}}

@@ -1,0 +1,5 @@
+.catalog-group{min-width:0;margin:1rem 0 1.5rem;padding:clamp(.85rem,2vw,1.5rem);border:1px solid #795b49;border-radius:14px}
+.catalog-group legend{padding:0 .45rem;font:600 1.18rem Georgia,serif;color:#f3d28b}
+.catalog-group>p{margin:0 0 1rem}.catalog-rows{padding:0 0 0 1.6rem}
+.catalog-rows li{margin:0 0 1rem;padding-left:.25rem}.catalog-rows li::marker{color:#dab77a;font-variant-numeric:tabular-nums}
+.catalog-rows input+input{margin-top:.4rem}.catalog-add{flex-wrap:wrap}
