@@ -157,7 +157,6 @@ function magnetStep(direction){
   const position=scenePosition();
   const from=NOGL?zone:keys.reduce((a,b)=>Math.abs(STOP[b]-position)<Math.abs(STOP[a]-position)?b:a);
   const target=keys[keys.indexOf(from)+direction];
-  if(from==='main'&&target==='orch'&&!radioActive())connect();
   if(!target){if(direction>0&&keys.length>1)restart();return;}
   if(NOGL||route.crossesGap(STOP[from],STOP[target])){goTo(target);return;}
   const now=performance.now(), to=STOP[target];
@@ -271,7 +270,7 @@ function noGL(){document.documentElement.classList.add('nosnap');document.body.c
     section.append(...contents);d.append(section);stillStops.set(key,section);};
   const orchestra=document.createElement('div');orchestra.className='scard';
   const title=document.createElement('h2');title.textContent='Радио ЛИКАРД FM';
-  const button=document.createElement('button');button.type='button';button.className='pbtn';button.id='still-radio';button.textContent=C('play','Включить радио');button.setAttribute('aria-pressed','false');button.onclick=toggleRadio;
+  const button=document.createElement('button');button.type='button';button.className='pbtn';button.id='still-radio';button.hidden=true;button.textContent=C('play','Включить радио');button.setAttribute('aria-pressed','false');button.onclick=toggleRadio;
   orchestra.append(title,button);
   const af=$('#afisha');af.classList.replace('sr','nogl-afisha');
   addStop('main','main','Театральный зал из ложи: сцена с балетом, оркестр, ёлка');
@@ -713,6 +712,12 @@ function orchMedia(near,visible){const v1=loops.v01;
   if(!visible&&!run&&cur===CL.b_loop&&cur.video.currentTime>.02){try{cur.video.currentTime=0;}catch(e){}}
 }
 
+function conductorInvites(){
+  if(!face)return false;
+  if(cur===CL.a_loop&&cur.ready)return true;
+  // Keep the control available in static mode or if the turn clip cannot play.
+  return orchArr>1.3&&(REDUCE||cur?.video.error||!cur?.ready) || orchArr>5&&cur?.video.paused;
+}
 function stepConductor(near,visible,dt){
   orchArr=near?orchArr+dt:0;
   face=near&&orchArr>.3&&!radioActive();
@@ -817,7 +822,27 @@ const shot=(x,y)=>lastScreen?lastScreen(x,y):{x:innerWidth/2,y:innerHeight/2};
 // ---- stop 5: the Mouse King turns the crank, a ticket comes out with one of the predictions
 const KING={x:420,y:20,w:1280,h:1060},PRED_SLOT={x:1500,y:500};
 const kingV=mkVideo('king_ticket',false);kingV.preload='none';
+const whiskerArea={x:1029,y:155,w:196,h:230};
+const velvet=mat(blank,{clip:[1029,155,1225,385],feather:W(12),opacity:0});
+const velvetPatch=add('pred',rect(whiskerArea,velvet,12));
+const velvetUV=velvetPatch.geometry.getAttribute('uv');
+for(let i=0;i<velvetUV.count;i++){
+  const x=whiskerArea.x+velvetUV.getX(i)*whiskerArea.w;
+  const y=390+(1-velvetUV.getY(i))*12;
+  velvetUV.setXY(i,x/FR.w,1-y/FR.h);
+}
 const kingMesh=add('pred',rect(KING,mat(texOf(kingV),{packed:true,opacity:0}),13));
+// The packed motion matte drops fine hairs and is empty at the two still poses.
+// Recover fur and whisker highlights from the colour half over stationary velvet.
+velvet.uniforms.kingFrame={value:kingMesh.material.uniforms.map.value};
+velvet.fragmentShader=velvet.fragmentShader.replace('void main(){','uniform sampler2D kingFrame; void main(){')
+  .replace('float m=smoothstep', `
+    vec2 pixel=vec2(vW.x,1.-vW.y)*${PH}.;
+    vec2 kingUV=(pixel-vec2(${KING.x}.,${KING.y}.))/vec2(${KING.w}.,${KING.h}.);
+    vec3 moving=texture2D(kingFrame,vec2(kingUV.x*.5,1.-kingUV.y)).rgb;
+    float detail=max(moving.g-c.g,moving.b-c.b);
+    c.rgb=mix(c.rgb,moving,smoothstep(.018,.075,detail));
+    float m=smoothstep`);
 let kingWarm=false;function warmKing(){if(kingWarm||REDUCE)return;kingWarm=true;kingV.preload='auto';try{kingV.load();}catch(e){}}
 let predRun=null,ticketOpen=false,kingA=0;
 function predPick(){const L=C('predictions',[]);if(!L.length)return '';let bag=[];try{bag=JSON.parse(localStorage.getItem('likard_pred_bag')||'[]');}catch(e){}
@@ -843,7 +868,11 @@ function predStep(at,dt){const on=NOGL||at==='pred';$('#pred').classList.toggle(
   else if(predRun&&predRun.clip&&!predRun.shown&&kingV.currentTime>=2.5)showTicket();
   const t=kingV.currentTime,D=kingV.duration||5,live=on&&!kingV.paused&&!kingV.ended&&t>0;
   const tgt=live?sstep(0,.15,t)*(1-sstep(D-.3,D,t)):0;kingA=live?tgt:Math.max(0,kingA-dt/.22);
-  kingMesh.material.uniforms.opacity.value=kingA*BASE.pred.material.uniforms.opacity.value;}
+  const opacity=kingA*BASE.pred.material.uniforms.opacity.value;
+  velvet.uniforms.map.value=BASE.pred.material.uniforms.map.value;
+  velvet.uniforms.opacity.value=opacity;
+  velvetPatch.visible=opacity>0;
+  kingMesh.material.uniforms.opacity.value=opacity;}
 
 // ---- stop 6: the playlist, with motion indexed to the DJ set's audio clock.
 const MARIE={x:1600,y:150,w:900,h:1150};
@@ -1408,11 +1437,11 @@ for(const k of ['radio','hand','plane']){const card=$('#card-'+k),hot=$('#hot-'+
   card.addEventListener('focusin',on);card.addEventListener('focusout',off);}
 $('#hot-hand').onclick=()=>$('#act-hand').click();$('#hot-plane').onclick=()=>$('#act-plane').click();
 renderRadioCard();
-$('#cond').onclick=()=>{if(document.body.dataset.at==='orch'&&!radioActive())connect();};
-const scenePrompts={orch:'скроль, чтобы ВКЛЮЧИТЬ РАДИО',ann:'Скроль, чтобы увидеть афишу',part:'Скроль, чтобы открыть контакты',pred:'Скроль, чтобы получить предсказание',play:'Скроль, чтобы ответить на опрос',memo:'Скроль, чтобы открыть шкатулку',mail:'Скроль, чтобы открыть чат',fin:'Скроль, чтобы закрыть занавес'};
+$('#cond').onclick=()=>{if($('#cond').classList.contains('invite')&&!radioActive())connect();};
+const scenePrompts={orch:'Скроль, чтобы подойти к дирижёру',ann:'Скроль, чтобы увидеть афишу',part:'Скроль, чтобы открыть контакты',pred:'Скроль, чтобы получить предсказание',play:'Скроль, чтобы ответить на опрос',memo:'Скроль, чтобы открыть шкатулку',mail:'Скроль, чтобы открыть чат',fin:'Скроль, чтобы закрыть занавес'};
 function updatePrompt(at){
   const next=route.keys[route.keys.indexOf(at)+1];
-  const visible=at!=='flight' && (route.keys.length>1 || at==='memoC');
+  const visible=!intro.on && !document.body.classList.contains('intro') && (at!=='orch'||radioActive()) && at!=='flight' && (route.keys.length>1 || at==='memoC');
   const label=at==='memoC'?scenePrompts.memo:next==='orch'&&radioActive()?'Скроль, чтобы перейти к радио':scenePrompts[next]||'Скроль, чтобы снова открыть занавес';
   const btn=$('#next');btn.classList.toggle('show',visible);
   if($('#nexttxt').textContent!==label)$('#nexttxt').textContent=label;
@@ -1816,7 +1845,8 @@ function updateRoute(dt){
   // back to the orchestra just before the next flight starts (the flight shows his back)
   const atOrchestra=at==='orch'&&s<RT.f2a-.2;
   stepConductor(atOrchestra,orchVis||(IN.f1&&USE.f1&&U.f1>.5)||(IN.f2&&USE.f2&&U.f2<.5),dt);
-  $('#cond').classList.toggle('invite',face&&(cur===CL.a_loop&&cur.ready||orchArr>1.3));
+  $('#cond').classList.toggle('invite',conductorInvites());
+  $('#cond').disabled=!conductorInvites();
   if(rs!=='idle')orchSeen=true;
   // title floats up and away as the camera leaves the box
   titleMesh.visible=s<RT.f1a+.4*(RT.f1b-RT.f1a);
@@ -1874,6 +1904,7 @@ function loop(t){const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
       if(stillOrchestraVisible)warmOrch();
       stepConductor(stillOrchestraVisible,stillOrchestraVisible,dt);
       tick(dt);fadeStep(dt);
+      $('#still-radio').hidden=!(radioActive()||conductorInvites());
       if(stillOrchestraVisible)stillConductor?.render(cur?.video,prev?.video,fade);
       else stillConductor?.clear();
       lampsUpdate();
