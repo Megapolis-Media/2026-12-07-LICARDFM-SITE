@@ -6,6 +6,9 @@ services:
     init: true
     ports:
       - "127.0.0.1:18184:8080"
+    env_file:
+      - path: /srv/licardfm/secrets/support.env
+        required: false
     environment:
       LIKARD_DATA_DIR: /data
       LIKARD_ORIGIN: https://xn--80aikidk0a7a.xn--p1ai
