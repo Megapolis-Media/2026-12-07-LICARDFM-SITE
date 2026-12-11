@@ -98,6 +98,7 @@ export async function readSettings(db, defaults) {
   const row = await db.prepare('SELECT json FROM settings ORDER BY id DESC LIMIT 1').first();
   if (!row) return defaults;
   const saved = JSON.parse(row.json);
+  if(saved.predictionHeading === "Узнайте какой волшебный момент для вас приготовил 2027") saved.predictionHeading=defaults.predictionHeading;
   return { ...defaults, ...saved, afisha: { ...defaults.afisha, ...saved.afisha } };
 }
 
@@ -318,6 +319,10 @@ export async function editorApi(request, env, defaults) {
       case 'set_metrika_token':{
         if(typeof data.token!=='string'||data.token.length>2048||data.token.length<12)throw new EditorError('Введите OAuth-токен с доступом к статистике.');
         await saveMetrikaToken(env,data.token);return json({ok:true});
+      }
+      case 'survey_results': {
+        const {results}=await db.prepare('SELECT title_key, MIN(title) AS title, COUNT(*) AS votes FROM song_survey GROUP BY title_key ORDER BY votes DESC, title_key').all();
+        return json({ok:true,tracks:results});
       }
       case 'report':{
         const report=await audienceReport(db,await withMetrikaToken(env),await readProgram(db),data.from,data.to);

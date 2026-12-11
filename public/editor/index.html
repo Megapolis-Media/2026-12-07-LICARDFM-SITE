@@ -28,7 +28,7 @@
     <div id="dashboard" hidden>
       <nav aria-label="Разделы кабинета">
         <a href="#reports">Обзор и отчёты</a>
-        <a href="#sections">Сцены сайта</a><a href="#catalog">Пластинка и записи</a><a href="#texts">Тексты и контакты</a><a href="#metrika">Яндекс.Метрика</a>
+        <a href="#sections">Сцены сайта</a><a href="#survey">Опрос</a><a href="#catalog">Пластинка и записи</a><a href="#texts">Тексты и контакты</a><a href="#metrika">Яндекс.Метрика</a>
         <a href="#chat">Модерация чата</a>
         <a href="#password">Пароль</a>
         <a href="/" target="_blank" rel="noopener">Открыть сайт</a>
@@ -37,6 +37,7 @@
       <section data-panel="reports" hidden><div id="reports-root"></div></section>
       <section data-panel="sections" hidden><h2>Сцены сайта</h2><p>Выберите, куда посетители смогут перейти из меню и при прокрутке театра.</p>
         <form id="sections-form"><div id="scene-list"></div><div class="actions sticky"><button>Применить на сайте</button></div></form></section>
+      <section data-panel="survey" hidden><h2>Опрос о новогодних песнях</h2><p id="survey-total" role="status"></p><button id="survey-refresh" type="button">Обновить</button> <button id="survey-export" type="button" disabled>Скачать CSV</button><table><thead><tr><th>Название песни</th><th>Ответов</th></tr></thead><tbody id="survey-rows"></tbody></table></section>
       <section data-panel="catalog" hidden><h2>Новогодняя пластинка и записи эфира</h2><div id="catalog-root"></div></section>
       <section data-panel="metrika" hidden><h2>Яндекс.Метрика</h2>
         <form id="metrika-form"><label for="counter">Номер счётчика этого сайта</label><input id="counter" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" placeholder="Например, 12345678">

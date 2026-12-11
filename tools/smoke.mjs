@@ -370,6 +370,21 @@ await test('chat photos can be sent without text, downloaded and moderated', asy
   assert.equal((await send(created.image)).status, 200);
 });
 
+await test('song survey stores one vote per submission and groups titles for the editor', async () => {
+  const vote={title:'  Новогодние  игрушки ',key:crypto.randomUUID()};
+  const path='/api/song-survey';
+  await json(path,{body:vote});
+  await json(path,{body:vote});
+  await json(path,{body:{key:crypto.randomUUID(),title:'НОВОГОДНИЕ ИГРУШКИ'}});
+  await json(path,{body:{...vote,title:'  '}},400);
+  const body={action:'survey_results'};
+  await json(editorPath,{body},401);
+  const {tracks}=await json(editorPath,{...session,body});
+  assert.equal(tracks.length,1);
+  assert.equal(tracks[0].votes,2);
+  assert.equal(tracks[0].title.toLowerCase(),'новогодние игрушки');
+});
+
 await test('password change revokes other sessions and allows login without the initial secret', async () => {
   await json(editorPath, {
     ...session,

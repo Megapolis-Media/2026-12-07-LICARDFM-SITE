@@ -32,13 +32,21 @@ trap 'rm -f -- "$backup" "$candidate"' EXIT
 cp -p -- "$vhost" "$backup"
 install -m 0644 "$project/nginx-https.conf" "$candidate"
 mv -f -- "$candidate" "$vhost"
-if ! nginx -t || ! systemctl reload nginx ||
-   ! curl --proto '=https' --resolve "$domain:443:$local_ip" -fsS --retry 2 --retry-delay 1 \
-        --max-time 8 -o /dev/null "https://$domain/healthz"; then
-    mv -f -- "$backup" "$vhost"
-    nginx -t
-    systemctl reload nginx
-    exit 1
+if nginx -t && systemctl reload nginx; then
+    # The reload command returns before new workers start serving the certificate.
+    for attempt in $(seq 1 12); do
+        if health=$(curl --proto '=https' --resolve "$domain:443:$local_ip" -fsS \
+            --connect-timeout 2 --max-time 5 "https://$domain/healthz") && [[ "$health" == ok ]]; then
+            touch "$project/.https-ready"
+            echo "HTTPS is live for $domain."
+            exit 0
+        fi
+        sleep 1
+    done
 fi
-touch "$project/.https-ready"
-echo "HTTPS is live for $domain."
+
+echo "Could not verify the new HTTPS configuration for $domain; restoring HTTP vhost." >&2
+mv -f -- "$backup" "$vhost"
+nginx -t
+systemctl reload nginx
+exit 1
