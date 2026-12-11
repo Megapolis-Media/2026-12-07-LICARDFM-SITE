@@ -79,7 +79,7 @@ function goTo(k){
   scrollTo({top:scenePixel(STOP[k]),behavior:REDUCE?'instant':'smooth'});
 }
 
-function isChatInput(target){return target?.closest?.('#chat');}
+function isChatInput(target){return target?.closest?.('#chat,#licard-support');}
 addEventListener('keydown',e=>{
   if(performance.now()<Math.max(gateHold,chatHoldUntil)&&['PageDown','ArrowDown',' ','End'].includes(e.key)&&!e.shiftKey&&!isChatInput(e.target))e.preventDefault();
 });
@@ -102,16 +102,17 @@ function settle(){
   // Beyond the final stop the scroll is continuing into the next cycle, not settling back.
   if(nearest&&distance>.004&&s<=RT.fin+.04)goTo(nearest);
 }
-function routeInputBlocked(){return NOSETTLE||sheetKind||ticketOpen||menuOpen||!$('#wish').hidden||freezeS!=null;}
+const supportOpen=()=>Boolean($('#licard-support')?.shadowRoot?.querySelector('.chat-panel'));
+function routeInputBlocked(){return supportOpen()||NOSETTLE||sheetKind||ticketOpen||menuOpen||!$('#wish').hidden||freezeS!=null;}
 function touchRouteBlocked(target){
-  return routeInputBlocked()||target?.closest?.('#chat-feed,#chat-form,#chat-latest,#sheet,#ticket,#wish,#top,#pult,#menu,textarea,input,select,[contenteditable]');
+  return routeInputBlocked()||target?.closest?.('#chat-feed,#chat-form,#chat-latest,#sheet,#ticket,#wish,#top,#pult,#menu,#licard-support,textarea,input,select,[contenteditable]');
 }
 // A mouse notch or one trackpad gesture advances one scene. Consume momentum
 // until the wheel goes idle so its tail cannot advance a second scene.
 let wheelAt=-Infinity,wheelDistance=0,wheelUsed=false;
 addEventListener('wheel',e=>{
   if(e.ctrlKey||e.defaultPrevented||!e.cancelable||!e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
-  if(routeInputBlocked()||e.target?.closest?.('#chat-feed,#chat-form,#chat-latest,textarea,input,select,[contenteditable]'))return;
+  if(routeInputBlocked()||e.target?.closest?.('#chat-feed,#chat-form,#chat-latest,#licard-support,textarea,input,select,[contenteditable]'))return;
   const cards=e.target?.closest?.('#part-cards');
   if(cards&&cards.scrollHeight>cards.clientHeight+1)return;
   e.preventDefault();
@@ -212,7 +213,7 @@ function holdAtChat(y,previous,now){
 }
 
 function endCycleStep(at){
-  if(route.keys.length===1||at!==route.keys.at(-1)||(at==='fin'&&!NOGL&&sR<RT.fin-.1)||intro.on||restarting||freezeS!=null||sheetKind||ticketOpen||menuOpen||XF.mode){finalAt=0;return;}
+  if(supportOpen()||route.keys.length===1||at!==route.keys.at(-1)||(at==='fin'&&!NOGL&&sR<RT.fin-.1)||intro.on||restarting||freezeS!=null||sheetKind||ticketOpen||menuOpen||XF.mode){finalAt=0;return;}
   const now=performance.now();
   if(!finalAt)finalAt=now;
   const atTail=NOGL?document.documentElement.scrollHeight-scrollY-innerHeight<3:scrollY/routeHeight>route.end-.12;
@@ -1466,7 +1467,7 @@ for(const key of ['pred','play','memo','mail']){
 }
 $('#t-radio').onclick=()=>{navigateSection('orch');toggleRadio();};
 // phone: the header shows icons only, so on the first visit a small legend says what each one does (once, any tap closes it)
-(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Опрос','назвать песню'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии']];
+(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Опрос','назвать песню'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии'],['t-support','Поддержка','технические вопросы']];
   let seen=false;try{seen=localStorage.getItem('likard_tophint')==='1';}catch(e){}
   if(seen)return;const t0=performance.now();
   const iv=setInterval(()=>{if(innerWidth>640){if(performance.now()-t0>20000)clearInterval(iv);return;}
@@ -1483,7 +1484,7 @@ $('#t-radio').onclick=()=>{navigateSection('orch');toggleRadio();};
     setTimeout(close,12000);},400);})();
 // Home / End: to the first scene / the finale, behind the curtain instead of racing through every flight
 addEventListener('keydown',e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||sheetKind||ticketOpen||menuOpen||intro.on)return;
-  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable],iframe'))return;
+  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable],iframe,#licard-support'))return;
   if(e.key==='Home'||e.key==='End'){e.preventDefault();goTo(e.key==='Home'?route.keys[0]:route.keys.at(-1));}});$('#ticket-close').onclick=()=>closeTicket();
 $('#ticket').addEventListener('click',e=>{if(e.target.id==='ticket')closeTicket();});
 $('#play-open').onclick=toggleRecord;

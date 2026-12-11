@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import worker from '../worker/index.js';
 import { createMediaStore } from './media-store.mjs';
+import { configureSupport, isSupportPath, supportOptions } from './support.mjs';
 
 const publicDirectory = fileURLToPath(new URL('../public/', import.meta.url));
 const types = {
@@ -29,6 +30,12 @@ const types = {
 
 const dataDirectory = process.env.LIKARD_DATA_DIR;
 const canonicalOrigin = process.env.LIKARD_ORIGIN ? new URL(process.env.LIKARD_ORIGIN).origin : undefined;
+let support = null;
+try {
+  support = configureSupport(supportOptions(process.env));
+} catch {
+  console.warn('Поддержка отключена из-за настроек серверного моста.');
+}
 let adminPassword = process.env.LIKARD_PREVIEW_PASSWORD;
 if (dataDirectory) {
   if (!canonicalOrigin?.startsWith('https://') || !process.env.LIKARD_ADMIN_PASSWORD_FILE) {
@@ -181,7 +188,15 @@ const server = createServer(async (incoming, outgoing) => {
       headers,
       ...(expectsBody ? { body: Readable.toWeb(incoming), duplex: 'half' } : {}),
     });
-    const response = await worker.fetch(request, env);
+    const supportPath = new URL(request.url).pathname;
+    const response = isSupportPath(supportPath)
+      ? support
+        ? await support.handle(request, clientIP)
+        : Response.json(supportPath === '/support-api/config' ? { enabled: false } : { error: 'Поддержка ещё не подключена.' }, {
+          status: supportPath === '/support-api/config' ? 200 : 503,
+          headers: { 'Cache-Control': 'no-store' },
+        })
+      : await worker.fetch(request, env);
     for (const [name, value] of response.headers) {
       if (name !== 'set-cookie') outgoing.setHeader(name, value);
     }
