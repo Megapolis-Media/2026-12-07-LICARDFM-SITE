@@ -53,7 +53,7 @@
     let csrf = '';
     let settings = {};
     let messages = [], program={}, reportView=null, catalogView=null, chatTimer=0;
-    const sceneLabels={main:'Главная · Театральный зал',orch:'Радио',ann:'Афиша эфира',part:'Контакты',pred:'Предсказания',play:'Новогодняя пластинка',memo:'Шкатулка · Игра мемори',mail:'Чат',fin:'Финал · Занавес',after:'После эфира · Записи'};
+    const sceneLabels={main:'Главная · Театральный зал',orch:'Радио',ann:'Афиша эфира',part:'Контакты',pred:'Предсказания',play:'Опрос',memo:'Шкатулка · Игра мемори',mail:'Чат',fin:'Финал · Занавес',after:'После эфира · Записи'};
     function fillProgram(data){
       program=data;
       byId('counter').value=program.counter||'';
@@ -246,8 +246,9 @@
 
     function activatePanel() {
       const requested = location.hash.slice(1);
-      const current = ['reports','sections','catalog','texts','metrika','chat','password'].includes(requested) ? requested : 'reports';
+      const current = ['reports','sections','survey','catalog','texts','metrika','chat','password'].includes(requested) ? requested : 'reports';
       if(!csrf)return;
+      if(current==='survey')loadSurvey();
       if(current==='reports'&&!reportView)reportView=window.mountReports(byId('reports-root'),request);
       if(current==='catalog'&&!catalogView)catalogView=window.mountCatalog(byId('catalog-root'),program,saveProgram,()=>csrf);
       clearInterval(chatTimer);
@@ -388,3 +389,32 @@
         if (error.status !== 401) showNotice(error.message, true);
       }
     }).finally(() => { loading.hidden = true; });
+
+let surveyTracks=[],surveyRequest=0;
+async function loadSurvey(){
+  const version=++surveyRequest;
+  const total=byId('survey-total'),rows=byId('survey-rows'),download=byId('survey-export');
+  download.disabled=true;rows.replaceChildren();total.textContent='Загружаем ответы…';
+  try {
+    const {tracks}=await request({action:'survey_results'});
+    if(version!==surveyRequest||!csrf)return;
+    surveyTracks=tracks;
+    for(const track of tracks){
+      const row=rows.insertRow();
+      row.insertCell().textContent=track.title;
+      row.insertCell().textContent=track.votes;
+    }
+    const votes=tracks.reduce((sum,track)=>sum+track.votes,0);
+    total.textContent=votes?'Всего ответов: '+votes+' · Треков: '+tracks.length:'Ответов пока нет.';
+    download.disabled=!votes;
+  } catch(error){if(version===surveyRequest)total.textContent=error.message;}
+}
+byId('survey-refresh').onclick=loadSurvey;
+byId('survey-export').onclick=()=>{
+  const quote=value=>'"'+String(value).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+  const lines=[['Название песни','Ответов'],...surveyTracks.map(track=>[track.title,track.votes])];
+  const csv='\uFEFF'+lines.map(row=>row.map(quote).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='likard-fm-opros.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};

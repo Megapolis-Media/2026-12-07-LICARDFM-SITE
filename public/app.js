@@ -157,6 +157,7 @@ function magnetStep(direction){
   const position=scenePosition();
   const from=NOGL?zone:keys.reduce((a,b)=>Math.abs(STOP[b]-position)<Math.abs(STOP[a]-position)?b:a);
   const target=keys[keys.indexOf(from)+direction];
+  if(from==='main'&&target==='orch'&&!radioActive())connect();
   if(!target){if(direction>0&&keys.length>1)restart();return;}
   if(NOGL||route.crossesGap(STOP[from],STOP[target])){goTo(target);return;}
   const now=performance.now(), to=STOP[target];
@@ -1351,7 +1352,7 @@ function openSheet(k,btn){if(sheetKind===k)return;if(sheetKind)closeSheet(true);
   const d=$('#sheet');d.setAttribute('aria-labelledby',SHEET_H[k]);d.hidden=false;document.documentElement.classList.add('locked');
   if(k==='memo')memRender();if(k==='mail'){d.classList.add('chat-sheet');layoutChat();chatToBottom();CHAT.timer=0;}
   const sh=d.querySelector('.sh');if(!REDUCE&&sh.animate)sh.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-  const first=k==='play'?$('#play-open'):k==='memo'?$('#tb0'):($('#mail-h').tabIndex=-1,$('#mail-h'));(first&&!first.disabled&&first.offsetParent!==null?first:$('#sheet-x')).focus();}
+  const first=k==='play'?$('#song-title'):k==='memo'?$('#tb0'):($('#mail-h').tabIndex=-1,$('#mail-h'));(first&&!first.disabled&&first.offsetParent!==null?first:$('#sheet-x')).focus();}
 function closeSheet(quiet){if(!sheetKind)return;
   for(const [el,ph] of sheetHome.splice(0)){ph.replaceWith(el);}
   $('#sheet').hidden=true;$('#sheet').classList.remove('chat-sheet');document.documentElement.classList.remove('locked');sheetKind=null;unfreezeChat();
@@ -1374,17 +1375,17 @@ function renderPult(){const p=$('#pult');const at=zone;
   const menu=`<button class="btn" type="button" id="b-menu" aria-expanded="${menuOpen}" aria-controls="menu">${ICON.menu}<span>Разделы</span></button>`;
   const recordOn=!setAudio.paused&&!setAudio.error;
   const radioOn=radioActive();
-  const status=recordOn?'Пластинка':rs==='playing'?'ЛИКАРД FM · Прямой эфир':rs==='connecting'?'Подключаем радио…':rs==='error'?'Радио недоступно':'';
+  const status=recordOn?'Запись эфира':rs==='playing'?'ЛИКАРД FM · Прямой эфир':rs==='connecting'?'Подключаем радио…':rs==='error'?'Радио недоступно':'';
   const volume=recordOn?setAudio:radio;
   p.innerHTML=`<button class="btn ${radioOn?'on':''}" type="button" id="b-main" aria-label="${radioOn?'Остановить радио':'Включить радио'}" aria-pressed="${radioOn}">${radioOn?ICON.stop:ICON.play} Радио</button>
-    <button class="btn ${recordOn?'on':''}" type="button" id="b-record" aria-label="${recordOn?'Приостановить пластинку':'Слушать новогоднюю пластинку'}" aria-pressed="${recordOn}">${recordOn?'Ⅱ':'♫'} Пластинка</button>
+    <button class="btn" type="button" id="b-record">Опрос</button>
     <span class="live"><span class="full">${status}</span></span>${recordOn||radioOn?`<label class="vol">Громкость<input id="b-vol" type="range" min="0" max="1" step=".05" value="${volume.volume}"></label>`:''}${menu}`;
   $('#b-menu').onclick=()=>setMenu(!menuOpen);
   $('#b-main').hidden=!route.enabled('orch');
   $('#b-record').hidden=!route.enabled('play');
   $('#b-main').onclick=toggleRadio;
-  $('#b-record').onclick=toggleRecord;
-  $('#b-record').disabled=!catalog.current();
+  $('#b-record').onclick=()=>navigateSection('play');
+
   if(recordOn)p.querySelector('.live .full').textContent=catalog.current()?.title||'Пластинка';
   const vol=$('#b-vol');if(vol)vol.oninput=()=>{volume.volume=+vol.value;};
   eqBars=p.querySelectorAll('.eq i');}
@@ -1408,7 +1409,15 @@ for(const k of ['radio','hand','plane']){const card=$('#card-'+k),hot=$('#hot-'+
 $('#hot-hand').onclick=()=>$('#act-hand').click();$('#hot-plane').onclick=()=>$('#act-plane').click();
 renderRadioCard();
 $('#cond').onclick=()=>{if(document.body.dataset.at==='orch'&&!radioActive())connect();};
-$('#next').onclick=()=>{if(document.body.dataset.at==='memoC'){goTo('memo');return;}const i=route.keys.indexOf(zone);goTo(route.keys[i+1]);};
+const scenePrompts={orch:'скроль, чтобы ВКЛЮЧИТЬ РАДИО',ann:'Скроль, чтобы увидеть афишу',part:'Скроль, чтобы открыть контакты',pred:'Скроль, чтобы получить предсказание',play:'Скроль, чтобы ответить на опрос',memo:'Скроль, чтобы открыть шкатулку',mail:'Скроль, чтобы открыть чат',fin:'Скроль, чтобы закрыть занавес'};
+function updatePrompt(at){
+  const next=route.keys[route.keys.indexOf(at)+1];
+  const visible=at!=='flight' && (route.keys.length>1 || at==='memoC');
+  const label=at==='memoC'?scenePrompts.memo:next==='orch'&&radioActive()?'Скроль, чтобы перейти к радио':scenePrompts[next]||'Скроль, чтобы снова открыть занавес';
+  const btn=$('#next');btn.classList.toggle('show',visible);
+  if($('#nexttxt').textContent!==label)$('#nexttxt').textContent=label;
+}
+$('#next').onclick=()=>document.body.dataset.at==='memoC'?goTo('memo'):magnetStep(1);
 $('#skip').onclick=skipIntro;
 function skipIntroOnInput(){if(!cycleIntro)skipIntro();}
 addEventListener('wheel',skipIntroOnInput,{passive:true});addEventListener('touchmove',skipIntroOnInput,{passive:true});addEventListener('keydown',skipIntroOnInput);
@@ -1428,7 +1437,7 @@ for(const key of ['pred','play','memo','mail']){
 }
 $('#t-radio').onclick=()=>{navigateSection('orch');toggleRadio();};
 // phone: the header shows icons only, so on the first visit a small legend says what each one does (once, any tap closes it)
-(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Новогодняя пластинка','диджей-сет'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии']];
+(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Опрос','назвать песню'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии']];
   let seen=false;try{seen=localStorage.getItem('likard_tophint')==='1';}catch(e){}
   if(seen)return;const t0=performance.now();
   const iv=setInterval(()=>{if(innerWidth>640){if(performance.now()-t0>20000)clearInterval(iv);return;}
@@ -1739,7 +1748,7 @@ function updateRoute(dt){
   if(NOGL){let at=route.keys[0];for(const [key,section] of stillStops){if(!section.hidden&&section.getBoundingClientRect().top<=Math.min(180,innerHeight/3))at=key;}
     if(document.documentElement.scrollHeight-scrollY-innerHeight<2)at=route.keys.at(-1);
     document.body.dataset.at=at;if(zone!==at){zone=at;renderPult();}
-    mailStep(at,0);playStep(at,dt);endCycleStep(at);dbgInfo={at,zone};return;}
+    updatePrompt(at);mailStep(at,0);playStep(at,dt);endCycleStep(at);dbgInfo={at,zone};return;}
   const sT=cycleIntro?0:freezeS!=null?freezeS:scenePosition();
   if(magnet&&freezeS==null)advanceMagnet(dt);
   else sR=REDUCE||route.crossesGap(sR,sT)?sT:lerp(sR,sT,1-Math.exp(-dt/.12));
@@ -1753,9 +1762,7 @@ function updateRoute(dt){
   if(s>RT.f7b+.6)at='fin';
   document.body.dataset.at=at;
   if(z!==zone){zone=z;renderPult();}
-  const nx=$('#next');const nextKey=route.keys[route.keys.indexOf(zone)+1];const showNext=!!nextKey&&((at==='main'&&!intro.on)||(at==='orch'&&rs==='playing'))||at==='memoC';nx.classList.toggle('show',showNext);nx.classList.toggle('cue',showNext&&at!=='memoC');
-  {const bm=$('#b-main');if(bm)bm.classList.toggle('cue',at==='main'&&!intro.on&&bm.dataset.go==='orch');}
-  if(showNext)$('#nexttxt').textContent=at==='memoC'?'Прокрутите — шкатулка откроется':'Дальше · '+$('#menu [data-go="'+nextKey+'"]').textContent;
+  updatePrompt(at);
   const U={},IN={},USE={};for(const [k,f] of Object.entries(FL)){
     U[k]=flightU(f,s);IN[k]=s>f.a&&s<f.b;
     sampleFlight(f,U[k],IN[k]&&!magnet?.withoutVideo.has(k),dt);USE[k]=f.mix>0;
@@ -1898,3 +1905,24 @@ addEventListener('hashchange',openPlaylistLink);
 openPlaylistLink();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){Object.values(loops).forEach(v=>v.pause());cur?.video.pause();}});
 window.__dbg=()=>({orchSeenG:orchSeen,rs,clip:cur?.key,frame:cur?frameOf(cur.video):null,face,orchArr:+orchArr.toFixed(2),beamK:+beamK.toFixed(2),paused:cur?cur.video.paused:null,ready:cur?!!cur.ready:null,...audioDebug(),fallback:NOGL,h264:H264,...dbgInfo});
+
+const songForm=$('#song-survey');
+let pendingSong=null;
+songForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const field=$('#song-title'), submit=songForm.querySelector('button'), status=$('#survey-status');
+  const title=field.value.trim();
+  if(submit.disabled)return;
+  if(!title){status.textContent='Введите название песни.';field.focus();return;}
+  if(pendingSong?.title!==title)pendingSong={title,key:crypto.randomUUID()};
+  submit.disabled=true;
+  status.textContent='Отправляем…';
+  try {
+    const response=await fetch(apiBase()+'song-survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pendingSong)});
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw Error(result.error||'Не удалось отправить ответ.');
+    status.textContent='Спасибо! Ваша песня принята.';
+    field.value='';pendingSong=null;
+  } catch(error){status.textContent=error instanceof TypeError?'Проверьте соединение и попробуйте ещё раз.':error.message;}
+  finally{submit.disabled=false;}
+});

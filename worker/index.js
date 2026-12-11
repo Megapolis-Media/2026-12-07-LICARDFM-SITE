@@ -48,8 +48,8 @@ function publicMessage({ has_image: hasImage, ...row }) {
   };
 }
 
-async function readChatBody(request) {
-  if (Number(request.headers.get('Content-Length')) > MAX_CHAT_BODY) return;
+async function readChatBody(request, limit = MAX_CHAT_BODY) {
+  if (Number(request.headers.get('Content-Length')) > limit) return;
   const reader = request.body?.getReader();
   if (!reader) throw new SyntaxError('Empty chat request');
   const decoder = new TextDecoder();
@@ -60,7 +60,7 @@ async function readChatBody(request) {
       const { done, value } = await reader.read();
       if (done) return JSON.parse(body + decoder.decode());
       bytes += value.byteLength;
-      if (bytes > MAX_CHAT_BODY) {
+      if (bytes > limit) {
         void reader.cancel().catch(() => {});
         return;
       }
@@ -206,6 +206,23 @@ export default {
       if(path==='/api/audience')return collect(request,env.DB);
       if (path === '/api/christmas-lounge.mp3') return playlistAudio(request, env.ASSETS);
       if (path === '/api/live.mp3') return await relayLiveRadio(request);
+      if (path === '/api/song-survey') {
+        if(request.method!=='POST') return fail('Метод не поддерживается.',405);
+        const origin=request.headers.get('Origin');
+        if(origin && origin!==new URL(request.url).origin) return fail('Запрос отклонён.',403);
+        let answer;
+        try { answer=await readChatBody(request,2048); } catch { return fail('Проверьте ответ.',400); }
+        if(answer===undefined) return fail('Ответ слишком длинный.',413);
+        const title=typeof answer?.title==='string'?answer.title.normalize('NFC').replace(/\s+/gu,' ').trim():'';
+        if(!title || [...title].length>160 || /[\u0000-\u001f]/u.test(title) ||
+           !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(answer?.key||''))
+          return fail('Введите название песни длиной до 160 символов.',400);
+        const program=await readProgram(env.DB);
+        if(program.sections.play===false) return fail('Опрос сейчас закрыт.',403);
+        await env.DB.prepare('INSERT INTO song_survey(request_id,title,title_key) VALUES(?,?,?) ON CONFLICT(request_id) DO NOTHING')
+          .bind(answer.key,title,title.toLocaleLowerCase('ru')).run();
+        return json({ok:true});
+      }
       if (path === '/api/chat.php') {
         if(request.method==='POST'){
           const stored=await env.DB.prepare("SELECT value FROM program WHERE key='sections'").first('value');
