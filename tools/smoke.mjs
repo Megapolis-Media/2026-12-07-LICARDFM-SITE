@@ -260,11 +260,17 @@ async function login(password, env = environment, ip = editorIp) {
 let session;
 let otherSession;
 await test('editor refuses unauthenticated access and requires the owner secret', async () => {
-  const editor = await send('/editor/');
+  const editor = await send('/admin');
+  const previous = await send('/editor/');
+  assert.equal(previous.status, 200);
+  assert.equal(await previous.text(), await editor.clone().text());
   assert.equal(editor.status, 200);
   assert.match(editor.headers.get('cache-control') ?? '', /\bno-store\b/i);
   assert.match(editor.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i);
   assert.match(editor.headers.get('x-frame-options') ?? '', /^DENY$/i);
+  const form = await editor.text();
+  assert.match(form, /type="password"/i);
+  assert.doesNotMatch(form, /autocomplete="username"/i);
   await json(editorPath, {}, 401);
   const withoutSecret = { DB: environment.DB, ASSETS: assets };
   await json(editorPath, { env: withoutSecret }, 503);

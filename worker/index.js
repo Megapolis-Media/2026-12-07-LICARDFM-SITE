@@ -236,7 +236,8 @@ export default {
         return withEditorHeaders(await editorApi(request, env, defaults));
       }
       if (path === '/editor') return Response.redirect(new URL('/editor/', request.url), 308);
-      if (path === '/editor/') {
+      if (path === '/admin/' && ['GET', 'HEAD'].includes(request.method)) return Response.redirect(new URL('/admin', request.url), 308);
+      if (path === '/editor/' || (path === '/admin' && ['GET', 'HEAD'].includes(request.method))) {
         return withEditorHeaders(await env.ASSETS.fetch(new URL('/editor/index.html', request.url)));
       }
       if (allowedEditorAssets.has(path)) return withEditorHeaders(await env.ASSETS.fetch(request));
@@ -244,7 +245,7 @@ export default {
     } catch (error) {
       console.error('LIKARD FM', path, error?.message);
       const response = fail('Сервер временно недоступен. Попробуйте ещё раз.', 503);
-      return path.startsWith('/editor/') ? withEditorHeaders(response) : response;
+      return path === '/admin' || path.startsWith('/editor/') ? withEditorHeaders(response) : response;
     }
   },
 };
