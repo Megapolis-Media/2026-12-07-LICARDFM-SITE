@@ -13,3 +13,5 @@
 Для активации положите отдельный ключ ЛИКАРД FM в принадлежащий root файл `/srv/licardfm/secrets/support.env` с правами `0600` в формате `SUPPORT_API_KEY=...`. Canonical origin берётся из `LIKARD_ORIGIN`; `SUPPORT_API_URL` по умолчанию указывает на `https://help.megapolis.media/websites`. Развёртывание без этого файла работает с отключённой кнопкой поддержки.
 
 После выкладки и проверки HTTPS выполните `docker compose exec -T web node scripts/register-support.mjs` из каталога выкладки. Команда идемпотентна и подтверждает публичный мост `/.well-known/support-bridge.json`. Успешный код выхода требует статуса `healthy` и времени `verifiedAt`. Обновлённый Compose должен быть установлен вместе с новой версией приложения.
+
+Админка сайта открывается по адресу `/admin` и принимает пароль редакторской. Старые ссылки `/editor` и `/editor/` перенаправляются на `/admin` с сохранением параметров адреса.

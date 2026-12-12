@@ -260,11 +260,25 @@ async function login(password, env = environment, ip = editorIp) {
 let session;
 let otherSession;
 await test('editor refuses unauthenticated access and requires the owner secret', async () => {
-  const editor = await send('/editor/');
+  const editor = await send('/admin');
+  for (const previous of ['/editor', '/editor/', '/admin/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const redirect = await send(previous + '?section=reports', { method });
+      assert.equal(redirect.status, 308);
+      const target = new URL(redirect.headers.get('location'));
+      assert.equal(target.pathname + target.search, '/admin?section=reports');
+    }
+  }
+  const headersOnly = await send('/admin', { method: 'HEAD' });
+  assert.equal(headersOnly.status, 200);
+  assert.equal(await headersOnly.text(), '');
   assert.equal(editor.status, 200);
   assert.match(editor.headers.get('cache-control') ?? '', /\bno-store\b/i);
   assert.match(editor.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i);
   assert.match(editor.headers.get('x-frame-options') ?? '', /^DENY$/i);
+  const form = await editor.text();
+  assert.match(form, /type="password"/i);
+  assert.doesNotMatch(form, /autocomplete="username"/i);
   await json(editorPath, {}, 401);
   const withoutSecret = { DB: environment.DB, ASSETS: assets };
   await json(editorPath, { env: withoutSecret }, 503);
