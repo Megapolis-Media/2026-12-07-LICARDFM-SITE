@@ -261,9 +261,17 @@ let session;
 let otherSession;
 await test('editor refuses unauthenticated access and requires the owner secret', async () => {
   const editor = await send('/admin');
-  const previous = await send('/editor/');
-  assert.equal(previous.status, 200);
-  assert.equal(await previous.text(), await editor.clone().text());
+  for (const previous of ['/editor', '/editor/', '/admin/']) {
+    for (const method of ['GET', 'HEAD']) {
+      const redirect = await send(previous + '?section=reports', { method });
+      assert.equal(redirect.status, 308);
+      const target = new URL(redirect.headers.get('location'));
+      assert.equal(target.pathname + target.search, '/admin?section=reports');
+    }
+  }
+  const headersOnly = await send('/admin', { method: 'HEAD' });
+  assert.equal(headersOnly.status, 200);
+  assert.equal(await headersOnly.text(), '');
   assert.equal(editor.status, 200);
   assert.match(editor.headers.get('cache-control') ?? '', /\bno-store\b/i);
   assert.match(editor.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i);
