@@ -1375,14 +1375,14 @@ function renderSectionRadioActions(){
   if(still){still.textContent=stopLabel||C('play','Включить радио');still.setAttribute('aria-pressed',String(play));}
 }
 let sheetKind=null,sheetFrom=null;const sheetHome=[];
-const SHEETS={play:['#play-card'],memo:['#memo-card','#tiles'],mail:['#chat']},SHEET_H={play:'play-h',memo:'memo-h',mail:'mail-h'};
+const SHEETS={max:['#max-card'],play:['#play-card'],memo:['#memo-card','#tiles'],mail:['#chat']},SHEET_H={max:'max-h',play:'play-h',memo:'memo-h',mail:'mail-h'};
 function openSheet(k,btn){if(sheetKind===k)return;if(sheetKind)closeSheet(true);if(ticketOpen)closeTicket(true);if(menuOpen)setMenu(false);
   sheetKind=k;sheetFrom=btn||null;const body=$('#sheet-body');
   for(const sel of SHEETS[k]){const el=$(sel),ph=document.createComment('sheet:'+sel);el.before(ph);sheetHome.push([el,ph]);body.append(el);}
   const d=$('#sheet');d.setAttribute('aria-labelledby',SHEET_H[k]);d.hidden=false;document.documentElement.classList.add('locked');
   if(k==='memo')memRender();if(k==='mail'){d.classList.add('chat-sheet');layoutChat();chatToBottom();CHAT.timer=0;}
   const sh=d.querySelector('.sh');if(!REDUCE&&sh.animate)sh.animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-  const first=k==='play'?$('#song-title'):k==='memo'?$('#tb0'):($('#mail-h').tabIndex=-1,$('#mail-h'));(first&&!first.disabled&&first.offsetParent!==null?first:$('#sheet-x')).focus();}
+  const first=k==='max'?$('#max-copy'):k==='play'?$('#song-title'):k==='memo'?$('#tb0'):($('#mail-h').tabIndex=-1,$('#mail-h'));(first&&!first.disabled&&first.offsetParent!==null?first:$('#sheet-x')).focus();}
 function closeSheet(quiet){if(!sheetKind)return;
   for(const [el,ph] of sheetHome.splice(0)){ph.replaceWith(el);}
   $('#sheet').hidden=true;$('#sheet').classList.remove('chat-sheet');document.documentElement.classList.remove('locked');sheetKind=null;unfreezeChat();
@@ -1610,12 +1610,37 @@ function applyContent(){if(!CONTENT)return;
   if(tel.length>=6){for(const a of document.querySelectorAll('a[href^="tel:"]'))a.href='tel:'+tel;$('#t-call').setAttribute('aria-label','Позвонить в эфир '+CONTENT.phone);$('#t-call').title=CONTENT.phone;}
   if(typeof CONTENT.telegramURL==='string'&&/^https:\/\/t\.me\//.test(CONTENT.telegramURL)){for(const a of document.querySelectorAll('a[href^="https://t.me/"]'))a.href=CONTENT.telegramURL;
     if(CONTENT.telegramDisplay){$('#t-tg').setAttribute('aria-label','Написать в Telegram: '+CONTENT.telegramDisplay);$('#t-tg').title=CONTENT.telegramDisplay;}}
-  if(typeof CONTENT.maxURL==='string' && /^https:\/\/max\.ru\/[^/]/.test(CONTENT.maxURL)){
-    for(const link of [$('#t-max'), $('#act-max')]){
-      link.href=CONTENT.maxURL;
-      link.hidden=false;
+  const directMAX=typeof CONTENT.maxURL==='string' && /^https:\/\/max\.ru\/[^/]/.test(CONTENT.maxURL);
+  const number=$('#max-number');
+  const contact=(CONTENT.telegramDisplay||'').replace(/\D/g,'');
+  if(/^7\d{10}$/.test(contact))number.textContent=contact.replace(/^(7)(\d{3})(\d{3})(\d{2})(\d{2})$/,'+$1 $2 $3 $4 $5');
+  for(const link of [$('#t-max'), $('#act-max')]){
+    if(directMAX)link.href=CONTENT.maxURL;
+    else {
+      link.href='#max-card';
+      link.removeAttribute('target');
+      link.setAttribute('aria-haspopup','dialog');
+      link.onclick=event=>{
+        event.preventDefault();
+        $('#max-feedback').textContent='';
+        openSheet('max',link);
+      };
     }
+    link.hidden=false;
   }
+  $('#max-copy').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(number.textContent.replace(/\s/g,''));
+      $('#max-feedback').textContent='Номер скопирован';
+    }catch{
+      const range=document.createRange();
+      range.selectNodeContents(number);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      $('#max-feedback').textContent='Скопируйте выделенный номер вручную.';
+    }
+  };
   const participationDefaults=[
     'Слушайте прямой эфир 18 декабря',
     'Звоните и участвуйте в играх – 8 800 300 63 08',

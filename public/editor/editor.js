@@ -21,7 +21,7 @@
         ['phone', 'Телефон эфира', 30],
         ['telegramDisplay', 'Подпись Telegram', 40, 'text', false],
         ['telegramURL', 'Ссылка Telegram', 200, 'url', false, 'Например, https://t.me/название_канала.'],
-        ['maxURL', 'Ссылка MAX', 500, 'url', false, 'Скопируйте ссылку на профиль или чат через «Поделиться» в MAX.']
+        ['maxURL', 'Ссылка MAX', 500, 'url', false, 'Вставьте ссылку из «Поделиться» в MAX. Без ссылки покажем номер телефона из подписи Telegram.']
       ],
       participation: [
         ['participation.0', 'Карточка «Эфир»', 120],

@@ -259,6 +259,10 @@ body.motion-off .cue{animation:none}
 @media (max-width:640px){header#top .acts{gap:3px}header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:31px}}
 @media (max-width:380px){header#top .acts{gap:2px}header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:27px}}
 @media (max-width:335px){header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:26px}}
+#max-card #max-number{font-size:clamp(18px,5vw,25px);font-weight:600;user-select:all;white-space:nowrap}
+.max-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.max-actions a{color:var(--gold);text-underline-offset:4px}
+#max-feedback:not(:empty){margin-top:12px}
 #part-cards .messengers{display:flex;gap:5px;min-width:0;container-type:inline-size}
 #part-cards #card-plane .messengers a{min-width:0;max-width:none;width:auto;flex:1 0 auto;gap:4px;padding:3px 4px;font-size:13px}
 #part-cards .messengers a[hidden]{display:none}
@@ -365,6 +369,18 @@ html:has(#entrance) { overflow:hidden }
   </nav>
 </header>
 <megapolis-support id="licard-support" hidden></megapolis-support>
+<div hidden>
+  <section id="max-card" class="scard">
+    <h2 id="max-h">Напишите в MAX</h2>
+    <p>Скопируйте номер редакции и вставьте его в поиск в приложении MAX.</p>
+    <p id="max-number">+7 964 709 05 06</p>
+    <div class="max-actions">
+      <button class="pbtn" type="button" id="max-copy">Скопировать номер</button>
+      <a href="https://web.max.ru/" target="_blank" rel="noopener">Открыть веб-версию MAX ↗</a>
+    </div>
+    <div role="status" id="max-feedback"></div>
+  </section>
+</div>
 <div id="sheet" role="dialog" aria-modal="true" hidden><div class="sh"><button type="button" id="sheet-x" aria-label="Закрыть">✕</button><div id="sheet-body"></div></div></div>
 <h1 class="sr">Волшебные моменты — ЛИКАРД FM</h1>
 <div id="track" aria-hidden="true"><div class="snap" id="snap-main"></div><div class="snap" id="snap-orch"></div><div class="snap" id="snap-ann"></div><div class="snap" id="snap-part"></div></div>
