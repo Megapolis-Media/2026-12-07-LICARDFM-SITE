@@ -280,10 +280,57 @@ body.xfer .stopui,body.xfer #cond,body.xfer #anncap,body.xfer #next{opacity:0!im
 #song-survey{display:grid;gap:.7rem}#song-survey label{line-height:1.35;color:#f5e4c4}#song-title{min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #977749;border-radius:10px;padding:.65rem;background:#281a1c;color:#fff4db}#survey-status:empty{display:none}#survey-status{margin:0}body #next{top:calc(var(--header-height,64px) + 10px + env(safe-area-inset-top));bottom:auto;font-size:clamp(12px,2.6vw,15px);max-width:95vw;white-space:normal;height:auto;min-height:36px;text-align:center;padding:5px 14px}body.nogl #next.show{display:flex!important}body:has(#sheet:not([hidden]),#ticket:not([hidden]),#wish:not([hidden]),#menu:not([hidden]),#song-title:focus,#chat-form :focus) #next{visibility:hidden}
 #licard-support{--support-accent:var(--gold)}
 #licard-support[hidden]{display:none}
+html:has(#entrance) { overflow:hidden }
+#entrance {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100%; height:100%; max-width:none; max-height:none;
+  color:var(--paper); background:#460c11 url(assets/curtain.jpg) center/cover;
+  overflow:auto; overscroll-behavior:contain;
+}
+#entrance::backdrop { background:#32090c }
+#entrance[open] { display:grid; place-items:center; padding:24px 16px }
+#entrance img {
+  position:absolute; top:-13vh; right:0; width:min(38vw,54vh);
+  height:auto; pointer-events:none;
+}
+#entrance form {
+  position:relative; width:min(100%,410px); padding:clamp(22px,4vw,36px);
+  text-align:center; border-radius:20px; border:1px solid #b68b53;
+  background:linear-gradient(145deg,#32171bf7,#160c10fa);
+  box-shadow:0 20px 70px #10010599;
+}
+#entrance label { display:block; font:600 clamp(24px,3vw,32px)/1.16 Georgia,serif; color:#f6d395; text-wrap:balance }
+#entrance input,#entrance button {
+  width:100%; min-height:48px; border-radius:12px; font:500 18px Jost,Arial,sans-serif;
+}
+#entrance input { margin-top:22px; background:#fff1d812; color:var(--paper); padding:10px 14px; border:1px solid #a17b51; text-align:center }
+#entrance button { background:var(--gold); color:var(--ink); cursor:pointer; border:0; margin-top:14px }
+#entrance :focus-visible { outline:2px solid var(--focus); outline-offset:3px }
+#entrance p { margin:12px 0 0; color:#ffdac4 }
+#entrance p:empty { display:none }
+@media (min-width:761px) { #entrance form { transform:translateX(-11vw) } }
+@media(max-aspect-ratio:1/1){
+  #entrance img { right:0; width:min(64vw,39vh); top:-9vh }
+  #entrance[open] { padding-top:32vh; padding-bottom:max(24px,env(safe-area-inset-bottom)) }
+}
+@media(max-height:480px){
+  #entrance[open] { padding:12px 16px }
+  #entrance form { padding:16px }
+  #entrance img { right:0 }
+}
 </style>
 <script defer src="/assets/audience.js"></script>
 </head>
 <body>
+<dialog id="entrance" aria-labelledby="entry-label">
+  <img src="assets/hand.webp" alt="" width="780" height="1293" fetchpriority="high">
+  <form method="dialog" autocomplete="off">
+    <label id="entry-label" for="entry-code">Введите пароль для начала волшебства</label>
+    <input id="entry-code" type="password" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="entry-feedback">
+    <p id="entry-feedback" role="alert"></p>
+    <button type="submit">Войти</button>
+  </form>
+</dialog>
 <noscript><div><img src="/api/metrika-pixel" style="position:absolute;left:-9999px" width="1" height="1" alt=""></div></noscript>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header id="top">
@@ -397,8 +444,7 @@ body.xfer .stopui,body.xfer #cond,body.xfer #anncap,body.xfer #next{opacity:0!im
 <audio id="radio" preload="none" playsinline crossorigin="anonymous"></audio>
 <div id="dbg"></div>
 <script type="importmap">{"imports":{"three":"./assets/three.module.js"}}</script>
-<script type="module" src="assets/live-radio.js"></script>
-<script type="module" src="app.js"></script>
-<script type="module" src="support-init.js"></script>
+<link rel="modulepreload" href="app.js">
+<script type="module" src="entrance.js"></script>
 </body>
 </html>
