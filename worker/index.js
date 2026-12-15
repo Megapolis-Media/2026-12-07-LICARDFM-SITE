@@ -5,6 +5,28 @@ import { mediaRead } from './catalog.js';
 import { editorUpload, editorApi, readSettings } from './admin.js';
 import { relayLiveRadio } from './live-radio.js';
 
+const entranceHashes = new Set([
+  '49f97e630ba2f48c3d1c362b0efeaab585e9dd0b44a17be38fb43968adee709d',
+  'b39028b610ac34c43f7471c7a4e8b6c92cdc33e268e821057ef002948d8c1132',
+  'e84e9056555fb0e5121b4f95e20527b21eefe0c8bad2bab1113d402fdb1cadb3',
+  '03b9e5874db13e63de3b6a1f55c49caf4e5efefcd5bc8ec44649ccf585d12712',
+]);
+
+async function checkEntrance(request) {
+  if (request.method !== 'POST') return fail('Метод не поддерживается.', 405);
+  let input;
+  try {
+    input = await readChatBody(request, 512);
+  } catch {
+    return fail('Проверьте пароль.', 400);
+  }
+  if (typeof input?.password !== 'string') return fail('Введите пароль.', 400);
+  const bytes = new TextEncoder().encode(input.password.trim());
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const hash = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  return entranceHashes.has(hash) ? json({ ok: true }) : fail('Неверный пароль.', 403);
+}
+
 const editorHeaders = {
   'Cache-Control': 'no-store',
   'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
@@ -186,6 +208,7 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     try {
+      if (path === '/api/entrance') return await checkEntrance(request);
       if (path === '/api/settings.php') {
         if (request.method !== 'GET') return fail('Метод не поддерживается.', 405);
         const defaults = await defaultsFor(request, env);
