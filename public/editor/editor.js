@@ -20,12 +20,13 @@
       contacts: [
         ['phone', 'Телефон эфира', 30],
         ['telegramDisplay', 'Подпись Telegram', 40, 'text', false],
-        ['telegramURL', 'Ссылка Telegram', 200, 'url', false, 'Например, https://t.me/название_канала.']
+        ['telegramURL', 'Ссылка Telegram', 200, 'url', false, 'Например, https://t.me/название_канала.'],
+        ['maxURL', 'Ссылка MAX', 500, 'url', false, 'Вставьте ссылку из «Поделиться» в MAX. Без ссылки покажем номер телефона из подписи Telegram.']
       ],
       participation: [
         ['participation.0', 'Карточка «Эфир»', 120],
         ['participation.1', 'Карточка «Звонок»', 120],
-        ['participation.2', 'Карточка «Telegram»', 140]
+        ['participation.2', 'Карточка «Telegram и MAX»', 140]
       ],
       'prediction-controls': [
         ['predictionHeading', 'Заголовок предсказаний', 120],
@@ -171,6 +172,7 @@
         wish: values.get('wish').trim().split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean),
         memoryOn: values.has('memoryOn'),
         telegramURL: nullable('telegramURL'),
+        maxURL: nullable('maxURL'),
         playlistEmbed: nullable('playlistEmbed'),
         playlistPublicURL: nullable('playlistPublicURL')
       };

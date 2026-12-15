@@ -320,14 +320,16 @@ await test('program, protected uploads, editorial reply, audience deduplication 
 });
 
 await test('editor rejects missing CSRF and invalid settings, saves and resets valid settings', async () => {
-  const valid = { ...initialSettings, afisha: { ...initialSettings.afisha, date: '19 декабря' } };
+  const valid = { ...initialSettings, maxURL: 'https://max.ru/u/example', afisha: { ...initialSettings.afisha, date: '19 декабря' } };
   const missingCsrf = { ...session, csrf: undefined, body: { action: 'save_settings', settings: valid } };
   await json(editorPath, missingCsrf, 403);
+  await json(editorPath, { ...session, body: { action: 'save_settings', settings: { ...valid, maxURL: 'https://max.ru.example.org/u/test' } } }, 422);
   const invalid = { ...valid, playlistEmbed: 'https://other.invalid/iframe/1' };
   const rejected = await send(editorPath, { ...session, body: { action: 'save_settings', settings: invalid } });
   assert.ok([400, 422].includes(rejected.status), 'Unexpected validation status ' + rejected.status);
   assert.equal((await json(settingsPath)).settings.afisha.date, initialSettings.afisha.date);
   await json(editorPath, { ...session, body: { action: 'save_settings', settings: valid } });
+  assert.equal((await json(settingsPath)).settings.maxURL, valid.maxURL);
   assert.equal((await json(settingsPath)).settings.afisha.date, '19 декабря');
   await json(editorPath, { ...session, body: { action: 'reset_settings' } });
   assert.equal((await json(settingsPath)).settings.afisha.date, initialSettings.afisha.date);

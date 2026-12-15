@@ -170,6 +170,10 @@ function validateSettings(input, current) {
       optional: true,
       matches: (url) => url.host === 't.me' && /^\/[A-Za-z0-9_+]{3,64}$/.test(url.pathname) && !url.search && !url.hash,
     }),
+    maxURL: httpsUrl(value.maxURL, 'Ссылка MAX', {
+      optional: true,
+      matches: url => url.host === 'max.ru' && url.pathname.length > 1,
+    }),
     participation: lines(value.participation, 'Участие в эфире', 3, 140, { exactly: true }),
     predictionHeading: safeText(value.predictionHeading, 'Заголовок предсказаний', 120),
     predictionButton: safeText(value.predictionButton, 'Кнопка предсказаний', 50),
