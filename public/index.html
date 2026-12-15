@@ -259,6 +259,15 @@ body.motion-off .cue{animation:none}
 @media (max-width:640px){header#top .acts{gap:3px}header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:31px}}
 @media (max-width:380px){header#top .acts{gap:2px}header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:27px}}
 @media (max-width:335px){header#top .tbtn,header#top .tbtn:not(#t-radio){min-width:26px}}
+#part-cards .messengers{display:flex;gap:5px;min-width:0;container-type:inline-size}
+#part-cards #card-plane .messengers a{min-width:0;max-width:none;width:auto;flex:1 0 auto;gap:4px;padding:3px 4px;font-size:13px}
+#part-cards .messengers a[hidden]{display:none}
+#part-cards .messengers svg{width:16px;height:16px}
+#part-cards.stack .messengers{grid-column:2;grid-row:1/3;width:clamp(100px,40vw,162px)}
+@media(max-width:640px){body.nogl #part-cards .messengers{grid-column:2;grid-row:1/3;width:clamp(100px,40vw,162px)}}
+@container(max-width:140px){.messengers svg{display:none!important}}
+@media(max-width:1210px){header#top .tbtn:not(#t-radio) span{display:none}header#top .tbtn:not(#t-radio){width:40px;padding:0}}
+@media(max-width:420px){header#top{padding-inline:6px;gap:4px}header#top .acts{gap:2px}header#top .acts .tbtn,header#top .acts .tbtn:not(#t-radio){min-width:0;flex:1 1 0;width:auto}header#top .tbtn svg{max-width:80%}}
 body.xfer .stopui,body.xfer #cond,body.xfer #anncap,body.xfer #next{opacity:0!important;visibility:hidden!important;transition:opacity .2s,visibility .2s}
 #memo-big{display:none;margin-right:8px}@media (max-width:700px){#memo-big{display:inline-flex}}#sheet #memo-big,body.nogl #memo-big{display:none!important}
 #tophint{position:fixed;top:62px;right:10px;left:10px;max-width:360px;margin-left:auto;z-index:9;padding:14px 16px 12px;border-radius:14px;background:rgba(24,13,17,.97);border:1px solid rgba(218,183,122,.6);box-shadow:0 12px 32px rgba(0,0,0,.55);color:var(--paper);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s}
@@ -343,6 +352,7 @@ html:has(#entrance) { overflow:hidden }
     </button>
     <a class="tbtn" id="t-call" href="tel:88003006308" aria-label="Позвонить в эфир 8 800 300 63 08"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a10.5 10.5 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg><span>Позвонить</span></a>
     <a class="tbtn" id="t-tg" href="https://t.me/+79647090506" target="_blank" rel="noopener" aria-label="Написать в Telegram: +7 964 709-05-06"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3.5 11l6 2.2M21 4l-3.2 16-6.6-5.3M21 4 9.5 13.2v5.3l2.7-3.5"/></svg><span>Telegram</span></a>
+    <a class="tbtn" id="t-max" target="_blank" rel="noopener" aria-label="Написать в MAX" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1.7C6.1 1.7 1.6 6 1.6 11.6c0 2.4.5 4.1.8 5.5.4 1.8.3 2.7.2 3.8-.1 1.2 1.2 1.8 2.6 1.1l2.4-1.3a10.5 10.5 0 0 0 14.8-9.2C22.4 6 17.9 1.7 12 1.7Zm.2 4.4a5.6 5.6 0 1 1-3.1 10.3l-1.8 1.1c.2-1.3-.7-3.1-.7-5.7a5.6 5.6 0 0 1 5.6-5.7Z"/></svg><span>MAX</span></a>
     <button type="button" class="tbtn" id="t-pred" aria-label="Предсказание на 2027"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16v3a1.8 1.8 0 0 0 0 3.6v3H4v-3a1.8 1.8 0 0 0 0-3.6z"/><path d="m12 9.4.8 1.7 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z" fill="currentColor" stroke="none"/></svg><span>Предсказание</span></button>
     <button type="button" class="tbtn" id="t-play" aria-label="Опрос"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Опрос</span></button>
     <button type="button" class="tbtn" id="t-memo" aria-label="Шкатулка воспоминаний: игра"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg><span>Шкатулка</span></button>
@@ -374,7 +384,12 @@ html:has(#entrance) { overflow:hidden }
   <div id="part-cards">
     <article class="pcard" id="card-radio"><h3>Прямой эфир</h3><p class="part-detail">18 декабря</p><button type="button" class="pbtn" id="act-radio">Включить радио</button></article>
     <article class="pcard" id="card-hand"><h3>Звонок в эфир</h3><p class="part-detail">8 800 300 63 08</p><a class="pbtn" id="act-hand" href="tel:88003006308">Позвонить</a></article>
-    <article class="pcard" id="card-plane"><h3>Приветы в Telegram</h3><p class="part-detail">+7 964 709 05 06</p><a class="pbtn" id="act-plane" href="https://t.me/+79647090506" target="_blank" rel="noopener">Написать</a></article>
+    <article class="pcard" id="card-plane"><h3>Приветы в эфир</h3><p class="part-detail">+7 964 709 05 06</p>
+      <div class="messengers">
+        <a class="pbtn" id="act-plane" href="https://t.me/+79647090506" target="_blank" rel="noopener" aria-label="Написать в Telegram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3.5 11l6 2.2M21 4l-3.2 16-6.6-5.3M21 4 9.5 13.2v5.3l2.7-3.5"/></svg><span>Telegram</span></a>
+        <a class="pbtn" id="act-max" target="_blank" rel="noopener" aria-label="Написать в MAX" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 1.7C6.1 1.7 1.6 6 1.6 11.6c0 2.4.5 4.1.8 5.5.4 1.8.3 2.7.2 3.8-.1 1.2 1.2 1.8 2.6 1.1l2.4-1.3a10.5 10.5 0 0 0 14.8-9.2C22.4 6 17.9 1.7 12 1.7Zm.2 4.4a5.6 5.6 0 1 1-3.1 10.3l-1.8 1.1c.2-1.3-.7-3.1-.7-5.7a5.6 5.6 0 0 1 5.6-5.7Z"/></svg><span>MAX</span></a>
+      </div>
+    </article>
   </div>
 </section>
 <section id="pred" class="stopui" aria-labelledby="pred-h">

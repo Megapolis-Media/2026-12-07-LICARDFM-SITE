@@ -6,6 +6,10 @@ import { editorUpload, editorApi, readSettings } from './admin.js';
 import { relayLiveRadio } from './live-radio.js';
 
 const entranceHashes = new Set([
+  '789b38421741083fa1b6731bee4fcdc9d4da6a1e84365157db4dcfdaaf12c476',
+  'ca10020ff5e5a404f35585e3baa3f9e5b1bf016fb183d2e79881c1d17ad03ed5',
+  '3e8660b6116e90118ba64ba0603bd4d290fb21df0839c578c41521a4f88f13ef',
+  'b4442bc3b02b4db00199eb26d4ad5ac2d2b1db7da979e25f3ecc0f7564b94af4',
   '49f97e630ba2f48c3d1c362b0efeaab585e9dd0b44a17be38fb43968adee709d',
   'b39028b610ac34c43f7471c7a4e8b6c92cdc33e268e821057ef002948d8c1132',
   'e84e9056555fb0e5121b4f95e20527b21eefe0c8bad2bab1113d402fdb1cadb3',

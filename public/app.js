@@ -1467,7 +1467,7 @@ for(const key of ['pred','play','memo','mail']){
 }
 $('#t-radio').onclick=()=>{navigateSection('orch');toggleRadio();};
 // phone: the header shows icons only, so on the first visit a small legend says what each one does (once, any tap closes it)
-(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Опрос','назвать песню'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии'],['t-support','Поддержка','технические вопросы']];
+(function topHint(){const T=[['t-radio','Радио','включить радио'],['t-call','Позвонить','звонок в эфир'],['t-tg','Telegram','написать в эфир'],['t-max','MAX','написать в эфир'],['t-pred','Предсказание','билет на 2027'],['t-play','Опрос','назвать песню'],['t-memo','Шкатулка','игра на память'],['t-mail','Чат','сообщения и фотографии'],['t-support','Поддержка','технические вопросы']];
   let seen=false;try{seen=localStorage.getItem('likard_tophint')==='1';}catch(e){}
   if(seen)return;const t0=performance.now();
   const iv=setInterval(()=>{if(innerWidth>640){if(performance.now()-t0>20000)clearInterval(iv);return;}
@@ -1590,7 +1590,7 @@ function applyContent(){if(!CONTENT)return;
   if(CONTENT.playlistHeading==='Слушайте новогодний плейлист')CONTENT.playlistHeading='Новогодняя пластинка';
   for(const el of document.querySelectorAll('[data-c]')){const path=el.dataset.c.split('.');let v=CONTENT;for(const k of path)v=v==null?null:v[k];if(typeof v==='string'&&v)el.textContent=v;}
   const controls={main:[],orch:['#t-radio','#cond','#card-radio','#hot-radio','#status','section[aria-label="Радио"]'],ann:['#afisha','#anncap'],
-    part:['#part','#t-call','#t-tg'],pred:['#pred','#t-pred'],play:['#play','#t-play'],memo:['#memo','#t-memo'],
+    part:['#part','#t-call','#t-tg','#t-max'],pred:['#pred','#t-pred'],play:['#play','#t-play'],memo:['#memo','#t-memo'],
     mail:['#mail','#t-mail'],fin:['#fin']};
   for(const [key,selectors] of Object.entries(controls)){
     for(const selector of [...selectors,'#menu [data-go="'+key+'"]','#still-'+key]){
@@ -1610,6 +1610,12 @@ function applyContent(){if(!CONTENT)return;
   if(tel.length>=6){for(const a of document.querySelectorAll('a[href^="tel:"]'))a.href='tel:'+tel;$('#t-call').setAttribute('aria-label','Позвонить в эфир '+CONTENT.phone);$('#t-call').title=CONTENT.phone;}
   if(typeof CONTENT.telegramURL==='string'&&/^https:\/\/t\.me\//.test(CONTENT.telegramURL)){for(const a of document.querySelectorAll('a[href^="https://t.me/"]'))a.href=CONTENT.telegramURL;
     if(CONTENT.telegramDisplay){$('#t-tg').setAttribute('aria-label','Написать в Telegram: '+CONTENT.telegramDisplay);$('#t-tg').title=CONTENT.telegramDisplay;}}
+  if(typeof CONTENT.maxURL==='string' && /^https:\/\/max\.ru\/[^/]/.test(CONTENT.maxURL)){
+    for(const link of [$('#t-max'), $('#act-max')]){
+      link.href=CONTENT.maxURL;
+      link.hidden=false;
+    }
+  }
   const participationDefaults=[
     'Слушайте прямой эфир 18 декабря',
     'Звоните и участвуйте в играх – 8 800 300 63 08',
